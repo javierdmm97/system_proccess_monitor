@@ -1,0 +1,27 @@
+[flake8]
+# Black-compatible line length
+max-line-length = 88
+
+# E203: whitespace before ':' — Black formats slices this way
+# W503: line break before binary operator — conflicts with W504, pick one
+# W504: line break after binary operator — PEP 8 updated preference
+extend-ignore = E203, W503, W504
+
+per-file-ignores =
+    # __init__.py re-exports are intentional
+    __init__.py:F401
+    # Tests use assert statements and may use hardcoded passwords in fixtures
+    tests/*:S101,S105,S106,S107
+
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    htmlcov,
+    data,
+    *.egg-info,
+    .eggs,
+    vulture_whitelist.py

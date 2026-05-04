@@ -1,0 +1,90 @@
+name: CI - Code Quality & Tests
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install Poetry
+      uses: snok/install-poetry@v1
+      with:
+        version: 2.0.0
+        virtualenvs-create: true
+        virtualenvs-in-project: true
+
+    - name: Load cached venv
+      id: cached-poetry-dependencies
+      uses: actions/cache@v4
+      with:
+        path: .venv
+        key: venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
+
+    - name: Install dependencies
+      if: steps.cached-poetry-dependencies.outputs.cache-hit != 'true'
+      run: poetry install --with dev --extras "ai rag"
+
+    - name: Run Vulture (Dead Code Detection)
+      run: |
+        poetry run vulture src/ --min-confidence 80 --exclude "*/__pycache__/*" || true
+      continue-on-error: true
+
+    - name: Run Flake8 (Linting)
+      run: |
+        poetry run flake8 src/ tests/
+
+    - name: Run MyPy (Type Checking)
+      run: |
+        poetry run mypy src/
+
+    - name: Run Ruff (Fast Linting)
+      run: |
+        poetry run ruff check src/ tests/
+
+    - name: Run Tests with Coverage
+      run: |
+        poetry run pytest --cov=src/jotelulu_javier --cov-report=xml --cov-report=term-missing
+
+    - name: Upload Coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: false
+        tags: system-process-monitor:test
+        cache-from: type=gha
+        cache-to: type=gha,mode=max

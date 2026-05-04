@@ -1,0 +1,42 @@
+services:
+  spm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: system-process-monitor:latest
+    container_name: spm
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - spm_data:/data
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "8000"
+      LOG_LEVEL: "INFO"
+      DB_PATH: "/data/monitor.db"
+      RAG_CHROMA_PATH: "/data/chroma"
+      RETENTION_DAYS: "30"
+      # Override in .env or docker-compose.override.yml:
+      # AI_PROVIDER: "claude"
+      # ANTHROPIC_API_KEY: ""
+      # OPENAI_API_KEY: ""
+      # AZURE_OPENAI_ENDPOINT: ""
+      # AZURE_OPENAI_API_KEY: ""
+      # AZURE_OPENAI_DEPLOYMENT: "gpt-4o"
+      # RAG_ENABLED: "false"
+      # MCP_ENABLED: "true"
+      # ALERT_WEBHOOK_URL: ""
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  spm_data:
+    driver: local

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Process Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>System Process Monitor</h1>
+      <span id="sample-count" class="badge">0 samples</span>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-link active">Dashboard</a>
+      <a href="/chat" class="nav-link">AI Chat</a>
+      <a href="/alerts" class="nav-link">Alerts</a>
+    </nav>
+    <div class="header-controls">
+      <label class="auto-refresh-label">
+        <input type="checkbox" id="auto-refresh" checked>
+        Auto-refresh
+      </label>
+      <select id="interval-select">
+        <option value="1m">1 min</option>
+        <option value="5m" selected>5 min</option>
+        <option value="15m">15 min</option>
+        <option value="30m">30 min</option>
+        <option value="1h">1 hour</option>
+        <option value="6h">6 hours</option>
+        <option value="24h">24 hours</option>
+        <option value="7d">7 days</option>
+        <option value="30d">30 days</option>
+      </select>
+      <button id="export-btn" class="btn-export">Export PDF</button>
+    </div>
+  </header>
+
+  <!-- Top metrics bar -->
+  <section class="top-bar" id="top-bar">
+    <div class="metric-card">
+      <span class="metric-label">Total CPU</span>
+      <span class="metric-value" id="m-cpu-total">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">IRQs/s</span>
+      <span class="metric-value" id="m-irqs">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Ctx Switches/s</span>
+      <span class="metric-value" id="m-ctx">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Load Avg (1m)</span>
+      <span class="metric-value" id="m-load">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">IO Wait</span>
+      <span class="metric-value" id="m-iowait">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">RAM Used</span>
+      <span class="metric-value" id="m-ram">—</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Processes R/D</span>
+      <span class="metric-value" id="m-procs">—</span>
+    </div>
+  </section>
+
+  <main class="dashboard">
+    <!-- Row 1: Global CPU + Core breakdown -->
+    <section class="widget widget-wide">
+      <h2>Global CPU Usage <span class="widget-subtitle">(User / System / IOWait / SoftIRQ)</span></h2>
+      <canvas id="chart-global-cpu" height="120"></canvas>
+    </section>
+
+    <section class="widget">
+      <h2>CPU Heatmap by Core</h2>
+      <div id="heatmap-container" class="heatmap-grid"></div>
+    </section>
+
+    <!-- Row 2: CPU by Core/Thread + Interrupts/Context -->
+    <section class="widget">
+      <h2>CPU by Core / Thread</h2>
+      <canvas id="chart-cpu-cores" height="200"></canvas>
+    </section>
+
+    <section class="widget">
+      <h2>Interrupts &amp; Context Switches /s</h2>
+      <canvas id="chart-irq-ctx" height="200"></canvas>
+    </section>
+
+    <!-- Row 3: Top 10 processes + Interrupt sources -->
+    <section class="widget">
+      <h2>Top 10 Processes</h2>
+      <div id="top-processes-list" class="proc-list"></div>
+    </section>
+
+    <section class="widget">
+      <h2>Top 5 Interrupt Sources</h2>
+      <div id="interrupt-sources-list" class="irq-list"></div>
+    </section>
+
+    <!-- Row 4: Synthesis report -->
+    <section class="widget widget-full" id="synthesis-section">
+      <h2>System Impact Synthesis</h2>
+      <p id="synthesis-summary" class="synthesis-summary">Collecting data...</p>
+      <div class="causes-solutions-grid">
+        <div>
+          <h3>Top Causes</h3>
+          <ul id="causes-list" class="analysis-list"></ul>
+        </div>
+        <div>
+          <h3>Recommended Solutions</h3>
+          <ol id="solutions-list" class="analysis-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 5: CPU Peaks -->
+    <section class="widget widget-full" id="peaks-section">
+      <h2>Critical CPU Peaks <span id="peaks-count" class="badge">0 total</span></h2>
+      <table class="peaks-table" id="peaks-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Time</th><th>Peak CPU%</th><th>Duration (s)</th><th>Top Process</th>
+          </tr>
+        </thead>
+        <tbody id="peaks-body"></tbody>
+      </table>
+    </section>
+
+    <!-- Row 6: Windows Event Log -->
+    <section class="widget widget-full" id="events-section">
+      <h2>System Event Log Correlation</h2>
+      <div id="events-list" class="events-container"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/dashboard.js"></script>
+</body>
+</html>

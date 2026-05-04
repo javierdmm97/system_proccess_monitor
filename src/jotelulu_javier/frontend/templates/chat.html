@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chat — System Process Monitor</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/chat.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>System Process Monitor</h1>
+      <span id="ai-status-badge" class="badge">AI: checking…</span>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-link">Dashboard</a>
+      <a href="/chat" class="nav-link active">AI Chat</a>
+      <a href="/alerts" class="nav-link">Alerts</a>
+    </nav>
+    <div class="header-controls">
+      <button id="new-chat-btn" class="btn-export">+ New Chat</button>
+    </div>
+  </header>
+
+  <div class="chat-layout">
+    <!-- Sidebar: conversation history -->
+    <aside class="chat-sidebar">
+      <h3 class="sidebar-title">Conversations</h3>
+      <ul id="conv-list" class="conv-list"></ul>
+    </aside>
+
+    <!-- Main chat area -->
+    <main class="chat-main">
+      <div id="no-provider-banner" class="no-provider-banner" style="display:none">
+        <strong>AI provider not configured.</strong>
+        Set <code>AI_PROVIDER</code> and the corresponding API key in your <code>.env</code> file,
+        then restart the server.
+      </div>
+
+      <div id="messages" class="messages-container"></div>
+
+      <form id="chat-form" class="chat-form">
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="3"
+          placeholder="Ask about your system performance… (Enter to send, Shift+Enter for newline)"
+        ></textarea>
+        <button type="submit" id="send-btn" class="btn-send">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/chat.js"></script>
+</body>
+</html>

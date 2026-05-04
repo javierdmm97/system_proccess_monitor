@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts — System Process Monitor</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/chat.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>System Process Monitor</h1>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-link">Dashboard</a>
+      <a href="/chat" class="nav-link">AI Chat</a>
+      <a href="/alerts" class="nav-link active">Alerts</a>
+    </nav>
+    <div class="header-controls"></div>
+  </header>
+
+  <div class="alerts-layout">
+
+    <!-- Create rule form -->
+    <section class="widget" id="create-rule-section">
+      <h2>New Alert Rule</h2>
+      <form id="rule-form" class="rule-form">
+        <div class="form-row">
+          <label>Name
+            <input type="text" id="rule-name" placeholder="High CPU" required maxlength="100">
+          </label>
+          <label>Metric
+            <select id="rule-metric">
+              <option value="cpu_total_pct">CPU Total %</option>
+              <option value="cpu_user_pct">CPU User %</option>
+              <option value="cpu_system_pct">CPU System %</option>
+              <option value="cpu_iowait_pct">IO Wait %</option>
+              <option value="ram_used_pct">RAM Used %</option>
+              <option value="irqs_per_sec">IRQs/s</option>
+              <option value="ctx_switches_s">Context Switches/s</option>
+            </select>
+          </label>
+          <label>Operator
+            <select id="rule-operator">
+              <option value="gt">&gt; greater than</option>
+              <option value="gte">&ge; at least</option>
+              <option value="lt">&lt; less than</option>
+              <option value="lte">&le; at most</option>
+            </select>
+          </label>
+          <label>Threshold
+            <input type="number" id="rule-threshold" value="90" step="0.1" required>
+          </label>
+          <label>Cooldown (s)
+            <input type="number" id="rule-cooldown" value="300" min="0">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="form-label-wide">Webhook URL (optional)
+            <input type="url" id="rule-webhook" placeholder="https://hooks.slack.com/…">
+          </label>
+          <button type="submit" class="btn-export">Add Rule</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Existing rules -->
+    <section class="widget widget-full">
+      <h2>Alert Rules</h2>
+      <table class="peaks-table" id="rules-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Metric</th><th>Condition</th>
+            <th>Cooldown</th><th>Webhook</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rules-body"></tbody>
+      </table>
+      <p id="rules-empty" class="empty-msg" style="display:none">No alert rules configured yet.</p>
+    </section>
+
+    <!-- Recent triggered alerts -->
+    <section class="widget widget-full">
+      <h2>Recent Triggered Alerts <button id="refresh-alerts-btn" class="btn-small">Refresh</button></h2>
+      <table class="peaks-table" id="alerts-table">
+        <thead>
+          <tr>
+            <th>Time</th><th>Rule</th><th>Metric Value</th><th>Message</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-body"></tbody>
+      </table>
+      <p id="alerts-empty" class="empty-msg" style="display:none">No alerts triggered yet.</p>
+    </section>
+
+  </div>
+
+  <script type="module" src="/static/js/alerts.js"></script>
+</body>
+</html>
